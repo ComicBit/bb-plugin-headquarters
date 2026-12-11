@@ -2,7 +2,9 @@
 
 Headquarters is a BB dashboard for agent activity, pending operator decisions, and GitHub progress across projects. The dashboard works without an assistant, Hermes Chats, or [Nudger](https://github.com/ComicBit/bb-plugin-nudger). The display name is **Headquarters**; the installed plugin ID remains `orchestrator` so upgrades retain existing settings and data.
 
-![Headquarters dashboard showing agent activity, pending decisions, and GitHub progress](./screenshots/dashboard.jpg)
+![Headquarters demo dashboard with assistant chat, pending approvals, project progress, and active agents](./screenshots/dashboard.jpg)
+
+*Screenshot uses fictional projects and activity.*
 
 ## Install
 
