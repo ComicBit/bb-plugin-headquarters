@@ -1,0 +1,10 @@
+name: bb-orchestrator
+version: 0.6.0
+description: Existing bb_orchestrator profile on stock Hermes ACP — curated BB authority, read-only onboarding gating, confined profile memory/session_search and the operating-contract prompt section. Hermes owns the long-lived conversation and its compaction.
+provides_hooks:
+  - pre_llm_call
+provides_tools: []
+config_schema:
+  profileHome:
+    type: string
+    description: Exact absolute home of the existing bb_orchestrator profile. Install and enable only in that profile.

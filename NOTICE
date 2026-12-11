@@ -1,0 +1,10 @@
+Headquarters
+Copyright 2026 ComicBit
+
+This product includes Lucide icons (ISC and MIT) and the Inter and JetBrains
+Mono fonts (SIL Open Font License 1.1). License texts and copyright notices
+are in dashboard-assets/licenses/.
+
+The vendored Nudger package is Copyright 2026 ComicBit, licensed under
+Apache-2.0. Its license and bundled icon notices are inside the archive in
+vendor/.

@@ -1,0 +1,167 @@
+.orch-dashboard {
+  --orch-bg: #1e1f22;
+  --orch-card: #24262b;
+  --orch-fg: #eef1f7;
+  --orch-muted: #aeb6c5;
+  --orch-line: #ffffff12;
+  --orch-blue: #91baff;
+  position: relative;
+  isolation: isolate;
+  contain: layout; /* Fixed chat layers belong to this pane, not BB's sidebar or browser viewport. */
+  container: orchestrator / inline-size;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: clip;
+  border-radius: 16px;
+  background: var(--orch-bg);
+  color: var(--orch-fg);
+  color-scheme: dark;
+  font: 400 13px/1.4 "Inter", sans-serif;
+  font-synthesis: none;
+  scrollbar-color: #4c5360 transparent;
+  scrollbar-width: thin;
+}
+/* Keep full chat and active composition above floating host widgets, without changing their styles. */
+.orch-dashboard:has(.orch-chat[data-expanded], .orch-chat-composer:focus-within) { z-index: 100; }
+.orch-dashboard *, .orch-dashboard *::before, .orch-dashboard *::after { box-sizing: border-box; }
+.orch-dashboard ::selection { background: #6088bd66; color: var(--orch-fg); }
+/* Element defaults stop at BB's own transcript in the hero chat: BB styles it through cascade layers, which any
+   unlayered rule here would override. :where keeps each rule's original specificity. */
+.orch-dashboard :is(button, select, input):where(:not(.orch-chat-history *)) { font: inherit; }
+.orch-dashboard button:where(:not(.orch-chat-history *)) { cursor: pointer; color: inherit; }
+.orch-dashboard button:disabled:where(:not(.orch-chat-history *)) { cursor: default; opacity: .5; }
+.orch-dashboard :focus-visible:where(:not(.orch-chat-history *)) { outline: 2px solid var(--orch-blue); outline-offset: 4px; }
+.orch-dashboard svg:where(:not(.orch-chat-history *)) { flex-shrink: 0; }
+/* dashboard.pen MXP3B: a 760px panorama. The frame stays put (sticky) and is cropped from below 1:1 with the scroll, down to
+   a 96px header; the picture never rescales. app.tsx sets --scene-scroll; the crop is a clip, so scrolling never relays out the page. */
+.orch-scenery {
+  --scene-full: 760px;
+  --scene-height: max(96px, var(--scene-full) - var(--scene-scroll, 0px));
+  position: sticky; top: 0; z-index: -1; width: 100%; height: var(--scene-full); margin-bottom: calc(-1 * var(--scene-full)); overflow: hidden;
+  background-color: #182635; clip-path: inset(0 0 calc(var(--scene-full) - var(--scene-height)) 0); pointer-events: none;
+}
+.orch-scenery-image { position: absolute; inset: 0; background-size: cover; background-position: center; }
+/* c0fEO8: the fade into the workspace, y 280–770 of the 760px frame; it keeps those proportions as the frame is cropped. */
+.orch-scene-fade { position: absolute; left: 0; width: 100%; top: calc(var(--scene-height) * 280 / 760); height: calc(var(--scene-height) * 490 / 760);
+  background: linear-gradient(180deg, #1e1f2200 0%, #1e1f2273 40%, #1e1f22e6 78%, #1e1f22 100%); }
+.orch-workspace { position: relative; z-index: 1; min-height: 100%; }
+/* Pencil C2LDp: the original 984px conversation column above the dashboard. */
+.orch-hero { --hero-top: 160px; position: relative; display: flex; flex-direction: column; gap: 12px; width: min(984px, calc(100% - 48px)); margin: 0 auto; padding-top: var(--hero-top); }
+/* n16ex1: the legibility scrim behind the conversation, a 1400×560 radial fade from the column's top. It scrolls with the
+   conversation. The layer spans the dashboard's width (never past it, so nothing scrolls sideways); the fade keeps its size. */
+.orch-hero::before { content: ""; position: absolute; z-index: -1; top: var(--hero-top); left: 50%; width: min(1400px, 100cqw); height: 560px; translate: -50% 0;
+  background: radial-gradient(closest-side, #1e1f22cc 0%, #1e1f2266 55%, #1e1f2200 100%) center / var(--scrim-width, 1400px) 100% no-repeat; pointer-events: none; }
+.orch-hero h1 { margin: 0; color: #f0f2f7; font-size: 30px; font-weight: 500; line-height: 1.2; letter-spacing: -.6px; text-align: center; text-wrap: balance; text-shadow: 0 1px 10px #00000099; }
+.orch-supervision { margin: 0; text-align: center; color: #eef0f4; font-size: 13px; line-height: normal; text-shadow: 0 1px 4px #000000b3, 0 0 14px #00000080; }
+.orch-chat-connection { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0 8px; }
+.orch-chat-connection > p { max-width: 520px; margin: 0; color: var(--orch-muted); font-size: 13px; line-height: 1.5; }
+.orch-open-chat { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 12px 8px 4px; color: #69afff !important; font-size: 13px !important; font-weight: 500 !important; }
+.orch-chat-connection > button:not(.orch-open-chat), .orch-chat-actions > button:not(.orch-open-chat) { padding: 7px 10px; border: 1px solid var(--orch-line); border-radius: 8px; background: #282d36; }
+.orch-empty { color: var(--orch-muted); font-size: 13px; }
+.orch-bot-identity { display: flex; align-items: center; gap: 8px; color: #d6dce8; font-size: 13px; }
+.orch-bot-identity > strong { font-weight: 500; }
+.orch-bot-identity > span { color: var(--orch-muted); font-size: 11px; }
+.orch-chat-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.orch-chat-actions .orch-open-chat { padding-top: 4px; }
+.orch-chat-connection > .orch-onboarding-error { color: #d7ba82; overflow-wrap: anywhere; }
+.orch-artwork-notice { margin: 0; color: #d7ba82; font-size: 11px; }
+.orch-main { width: min(1560px, calc(100% - 64px)); margin: 56px auto 0; padding-bottom: 46px; }
+.orch-dashboard-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; min-height: 30px; margin-bottom: 15px; }
+.orch-dashboard-heading > h2 { margin: 0; color: #dfe5f0; font-size: 18px; line-height: 25px; font-weight: 500; letter-spacing: -.2px; }
+.orch-heading-actions { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.orch-freshness { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--orch-muted); font-size: 12px; line-height: 16px; text-align: right; }
+/* Refreshes that finish within 400ms never show the note, so cached data does not flicker. */
+.orch-updating { animation: orch-fade-in .3s cubic-bezier(.16, 1, .3, 1) .4s both; }
+@keyframes orch-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.orch-retry { padding: 0; border: 0; background: transparent; color: var(--orch-blue) !important; font-size: 12px !important; }
+.orch-retry:hover { text-decoration: underline; text-underline-offset: 3px; }
+.orch-customize-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 10px; min-width: 101px; height: 30px; margin-right: 9px; border-radius: 8px; background: #282d36; border: 0; box-shadow: inset 0 0 0 1px #ffffff0e; color: #bbc4d4 !important; font-size: 12px !important; line-height: 16px; transition: background-color .18s cubic-bezier(.16, 1, .3, 1), color .18s cubic-bezier(.16, 1, .3, 1); }
+.orch-customize-button[data-editing] { background: #91baff; box-shadow: none; color: #0f1724 !important; font-weight: 500; }
+.orch-customize-button[data-editing]:hover { background: #a7c8ff; }
+.orch-grid { display: grid; grid-template-columns: minmax(0, 600fr) minmax(0, 484fr) minmax(0, 444fr); gap: 16px; align-items: start; }
+.orch-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.orch-tile-slot { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.orch-edit-bar { display: flex; flex-direction: column; gap: 12px; margin: 0 0 22px; padding: 14px 16px; border-radius: 12px; background: #23272e; box-shadow: inset 0 0 0 1px #91baff26; }
+.orch-edit-bar > p { margin: 0; color: #c7d3e6; font-size: 12px; line-height: 1.5; max-width: 75ch; }
+.orch-grid[data-editing] { padding-top: 12px; }
+.orch-grid[data-editing] .orch-column { min-height: 120px; padding-bottom: 8px; }
+.orch-tile { position: relative; border-radius: 12px; cursor: grab; outline: 1px dashed #91baff40; outline-offset: 4px; transition: opacity .2s cubic-bezier(.16, 1, .3, 1), outline-color .2s cubic-bezier(.16, 1, .3, 1); }
+.orch-tile:hover, .orch-tile:focus-within { outline-color: #91baff99; }
+.orch-tile:active { cursor: grabbing; }
+.orch-tile[data-dragging] { opacity: .35; }
+.orch-tile-body { pointer-events: none; user-select: none; }
+.orch-tile-controls { position: absolute; top: -13px; right: 14px; z-index: 4; display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; background: #2e343e; box-shadow: 0 4px 12px #0000004d, inset 0 0 0 1px #ffffff14; }
+.orch-tile-controls button { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #c7d0de; font-size: 11px; }
+.orch-tile-controls button:hover { background: #3b4350; color: #eef1f7; }
+.orch-tile-controls :focus-visible { outline-offset: 1px; }
+.orch-tile-handle { cursor: grab !important; padding: 0 5px !important; }
+.orch-drop-slot { height: 6px; border-radius: 3px; background: #91baff; box-shadow: 0 0 0 4px #91baff26; }
+.orch-column-empty { display: grid; place-items: center; min-height: 112px; border-radius: 12px; border: 1px dashed #ffffff26; color: var(--orch-muted); font-size: 12px; }
+.orch-hidden-shelf { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--orch-line); }
+.orch-hidden-shelf > h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; color: #dfe5f0; font-size: 14px; font-weight: 500; }
+.orch-hidden-shelf > h3 > span { padding: 1px 7px; border-radius: 6px; background: #2b3038; color: var(--orch-muted); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.orch-hidden-empty { margin: 0; color: var(--orch-muted); font-size: 12px; }
+.orch-hidden-grid { display: grid; grid-template-columns: repeat(auto-fill, 276px); gap: 16px; }
+.orch-hidden-card { position: relative; width: 276px; height: 172px; border-radius: 12px; overflow: hidden; background: #202227; box-shadow: inset 0 0 0 1px #ffffff12; }
+.orch-hidden-preview { width: 444px; transform: scale(.62); transform-origin: top left; opacity: .55; filter: saturate(.6); pointer-events: none; user-select: none; -webkit-mask-image: linear-gradient(#000 55%, transparent 96%); mask-image: linear-gradient(#000 55%, transparent 96%); transition: opacity .2s cubic-bezier(.16, 1, .3, 1), filter .2s cubic-bezier(.16, 1, .3, 1); }
+.orch-hidden-add { position: absolute; left: 50%; top: 50%; translate: -50% -40%; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: #91baff; color: #0f1724; font-size: 12px; font-weight: 500; box-shadow: 0 6px 18px #00000059; opacity: 0; transition: opacity .18s cubic-bezier(.16, 1, .3, 1), translate .18s cubic-bezier(.16, 1, .3, 1); }
+.orch-hidden-add:hover { background: #a7c8ff; }
+.orch-hidden-card:hover .orch-hidden-preview, .orch-hidden-card:focus-within .orch-hidden-preview { opacity: .8; filter: none; }
+.orch-hidden-card:hover .orch-hidden-add, .orch-hidden-card:focus-within .orch-hidden-add { opacity: 1; translate: -50% -50%; }
+@media (hover: none) { .orch-hidden-add { opacity: 1; translate: -50% -50%; } }
+.orch-edit-bar .orch-dashboard-actions { margin-bottom: 0; }
+.orch-dashboard-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; color: var(--orch-muted); font-size: 11px; }
+.orch-dashboard-actions button, .orch-error button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; background: #2a2d33; border: 1px solid var(--orch-line); border-radius: 6px; color: var(--orch-muted); font-size: 11px; }
+.orch-dashboard-actions button:hover, .orch-error button:hover, .orch-customize-button:hover { background: #333842; }
+.orch-recovery-gates { color: var(--orch-muted); font-size: 11px; }
+.orch-recovery-gates ul { margin: 12px 0; padding-left: 20px; }
+.orch-error { display: flex; align-items: center; gap: 10px; width: min(1560px, calc(100% - 64px)); margin: 16px auto 0; padding: 12px 15px; color: #ffb4b0; background: #40282b; border-radius: 9px; overflow-wrap: anywhere; }
+.orch-error span { flex: 1; }
+@container orchestrator (max-width: 1300px) {
+  .orch-grid { grid-template-columns: minmax(0, 600fr) minmax(0, 484fr); }
+  .orch-column:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@container orchestrator (max-width: 920px) {
+  .orch-grid, .orch-column:last-child { display: flex; flex-direction: column; }
+  .orch-column { width: 100%; }
+  .orch-hidden-grid { grid-template-columns: repeat(auto-fill, minmax(0, 276px)); }
+}
+/* Below 768px the hero and its chat run full width with 16px gutters. */
+@container orchestrator (max-width: 767px) {
+  .orch-hero { --hero-top: 96px; width: min(984px, calc(100% - 32px)); }
+  /* A 1400px fade would only darken a phone evenly; here it spans about one and a half widths. */
+  .orch-hero::before { --scrim-width: 140%; }
+}
+@container orchestrator (max-width: 680px) {
+  .orch-compact-bar { padding-inline: 18px; }
+  .orch-hero h1 { font-size: 26px; line-height: 32px; }
+  .orch-scenery-image { background-position: left center; }
+  .orch-main, .orch-error { width: calc(100% - 32px); }
+  .orch-heading-actions { gap: 10px; }
+  .orch-error { align-items: flex-start; flex-wrap: wrap; }
+  .ref-machine-labels, .ref-machine-row { grid-template-columns: minmax(0, 1fr) 62px 62px 62px; gap: 6px; }
+  .ref-meter-cell { width: 62px; }
+  .ref-meter-cell meter { width: 54px; }
+  .ref-heading-meta { max-width: 38%; flex-shrink: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orch-dashboard * { scroll-behavior: auto !important; transition: none !important; }
+}
+:where(.orch-confirmation) { padding: 4px 0; color: var(--foreground, #eef1f7); font: 13px/1.5 Inter, sans-serif; }
+:where(.orch-confirmation h3) { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+:where(.orch-confirmation > p) { margin: 0 0 12px; color: var(--muted-foreground, #aab2c0); }
+:where(.orch-confirmation dl) { display: grid; gap: 8px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--border, #ffffff20); border-radius: 10px; }
+:where(.orch-confirmation dl > div) { display: grid; grid-template-columns: minmax(96px, 30%) 1fr; gap: 12px; }
+:where(.orch-confirmation dt) { color: var(--muted-foreground, #aab2c0); }
+:where(.orch-confirmation dd) { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-weight: 500; }
+:where(.orch-confirmation details) { margin-bottom: 4px; color: var(--muted-foreground, #aab2c0); font-size: 12px; }
+:where(.orch-confirmation summary) { cursor: pointer; width: fit-content; }
+:where(.orch-confirmation pre) { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--border, #ffffff20); padding: 12px; border-radius: 8px; font-size: 11px; }
+:where(.orch-confirmation small) { display: block; overflow-wrap: anywhere; }
+:where(.orch-confirmation > div) { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+:where(.orch-confirmation button) { padding: 7px 14px; border: 1px solid var(--border, #ffffff26); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
+:where(.orch-confirmation button.orch-confirmation-approve) { border-color: transparent; background: var(--primary, #eef1f7); color: var(--primary-foreground, #111418); }
+:where(.orch-confirmation button:disabled) { opacity: .5; cursor: default; }
+:where(.orch-confirmation button:focus-visible) { outline: 2px solid var(--ring, #91baff); outline-offset: 3px; }

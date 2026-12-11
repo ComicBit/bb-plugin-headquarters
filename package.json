@@ -1,0 +1,75 @@
+{
+  "name": "bb-plugin-orchestrator",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "https://github.com/ComicBit/bb-plugin-headquarters.git" },
+  "description": "Headquarters: a BB agent control room with native conversation selection and optional independent Nudger integration.",
+  "keywords": ["bb-plugin", "dashboard", "agent-activity", "approvals", "github", "project-tracking"],
+  "files": [
+    "*.ts",
+    "*.tsx",
+    "*.css",
+    "!*.test.ts",
+    "dist/",
+    "dashboard-assets/",
+    "hermes-plugin/",
+    "!hermes-plugin/**/__pycache__/**",
+    "!hermes-plugin/test_*",
+    "screenshots/",
+    "skills/",
+    "vendor/bb-plugin-nudger-0.1.0.tgz",
+    "PLUGIN_OVERVIEW.md",
+    "NOTICE",
+    "README.md"
+  ],
+  "type": "module",
+  "engines": {
+    "bb": ">=0.46",
+    "bbPluginSdk": ">=0.6.39"
+  },
+  "bb": {
+    "name": "Headquarters",
+    "description": "Track agent activity, pending approvals, and GitHub progress across your BB projects from one dashboard.",
+    "branding": {
+      "icon": "./dashboard-assets/headquarters.svg",
+      "experimental_icons": {
+        "headquarters": "./dashboard-assets/headquarters.svg"
+      }
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx",
+    "host": "./host.ts",
+    "skills": [
+      "skills/headquarters"
+    ]
+  },
+  "bbMarketplace": {
+    "category": "thread-management",
+    "secondaryCategories": ["tasks-and-workflows"],
+    "screenshots": ["./screenshots/dashboard.jpg"]
+  },
+  "scripts": {
+    "build": "bb plugin build",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test *.test.ts"
+  },
+  "dependencies": {
+    "bb-plugin-nudger": "file:vendor/bb-plugin-nudger-0.1.0.tgz",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.39",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "better-sqlite3": "^12.0.0",
+    "cron-parser": "^5.5.0",
+    "hono": "^4.11.9",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsx": "^4.23.1",
+    "typescript": "^5.7.0"
+  }
+}
