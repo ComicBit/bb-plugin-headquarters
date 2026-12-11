@@ -6,10 +6,7 @@
   "description": "Headquarters: a BB agent control room with native conversation selection and optional independent Nudger integration.",
   "keywords": ["bb-plugin", "dashboard", "agent-activity", "approvals", "github", "project-tracking"],
   "files": [
-    "*.ts",
-    "*.tsx",
-    "*.css",
-    "!*.test.ts",
+    "src/",
     "dist/",
     "dashboard-assets/",
     "hermes-plugin/",
@@ -36,9 +33,9 @@
         "headquarters": "./dashboard-assets/headquarters.svg"
       }
     },
-    "server": "./server.ts",
-    "app": "./app.tsx",
-    "host": "./host.ts",
+    "server": "./src/server.ts",
+    "app": "./src/app.tsx",
+    "host": "./src/host.ts",
     "skills": [
       "skills/headquarters"
     ]
@@ -52,7 +49,7 @@
     "build": "bb plugin build",
     "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test *.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "bb-plugin-nudger": "file:vendor/bb-plugin-nudger-0.1.0.tgz",
